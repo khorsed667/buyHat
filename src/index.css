@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ash: #E5E7EB;
+  --color-darkAsh: #9CA3AF;
+  --color-blackAccent: #111827;
+  --font-sans: "Inter", sans-serif;
+  --shadow-soft: 0 20px 40px rgba(0,0,0,0.05);
+}
+
+@layer base {
+  body {
+    @apply bg-ash text-blackAccent font-sans antialiased;
+  }
+}
+
+/* Custom Scrollbar for the Ash/Black UI vibe */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #9CA3AF;
+  border-radius: 10px;
+}
+
+.glass {
+  @apply backdrop-blur-md bg-white/70;
+}
+
+.glass-dark {
+  @apply backdrop-blur-md bg-black/70 text-white;
+}
+
+/* Sweep effect for buttons */
+.btn-primary {
+  @apply relative overflow-hidden bg-blackAccent text-white px-6 py-3 font-semibold rounded shadow-soft transition-all duration-300;
+}
+
+.btn-primary:hover {
+  background-color: #1f2937;
+}
