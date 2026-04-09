@@ -4,15 +4,21 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
 const Cart = () => {
-  const [cartItems, setCartItems] = useState([
-    {
+  const [cartItems, setCartItems] = useState(() => {
+    const saved = localStorage.getItem('cart');
+    return saved ? JSON.parse(saved) : [{
       _id: 'mock1',
       name: 'Premium Leather Jacket',
       price: 150.00,
       qty: 1,
       image: 'https://source.unsplash.com/random/400x400/?jacket'
-    }
-  ]);
+    }];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cartItems));
+    window.dispatchEvent(new Event('cartUpdated'));
+  }, [cartItems]);
 
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -27,9 +33,22 @@ const Cart = () => {
   const paymentStatus = queryParams.get('status');
 
   const itemsPrice = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const shippingPrice = itemsPrice > 50 ? 0 : 15; // Free shipping over 50
-  const taxPrice = Number((0.05 * itemsPrice).toFixed(2));
-  const totalPrice = itemsPrice + shippingPrice + taxPrice;
+  const shippingPrice = itemsPrice === 0 ? 0 : 1.00; // Flat 1$ shipping
+  const totalPrice = itemsPrice + shippingPrice;
+
+  const updateQty = (id, delta) => {
+    setCartItems(prev => prev.map(item => {
+      if (item._id === id) {
+        const newQty = item.qty + delta;
+        return { ...item, qty: newQty > 0 ? newQty : 1 };
+      }
+      return item;
+    }));
+  };
+
+  const removeItem = (id) => {
+    setCartItems(prev => prev.filter(item => item._id !== id));
+  };
 
   const handleCheckout = async (e) => {
     e.preventDefault();
@@ -50,7 +69,7 @@ const Cart = () => {
         })),
         deliveryAddress,
         paymentMethod,
-        itemsPrice, taxPrice, shippingPrice, totalPrice
+        itemsPrice, shippingPrice, totalPrice
       }, config);
 
       if (paymentMethod === 'SSLCOMMERZ') {
@@ -99,13 +118,13 @@ const Cart = () => {
                 <div className="flex-1 flex flex-col justify-between">
                   <div className="flex justify-between">
                     <h3 className="font-semibold uppercase tracking-wide text-sm">{item.name}</h3>
-                    <button className="text-red-500 text-sm font-medium">Remove</button>
+                    <button onClick={() => removeItem(item._id)} className="text-red-500 text-sm font-medium hover:underline">Remove</button>
                   </div>
                   <div className="flex justify-between items-center mt-4">
                     <div className="flex items-center border border-ash rounded-full overflow-hidden">
-                      <button className="px-3 py-1 hover:bg-ash">-</button>
+                      <button onClick={() => updateQty(item._id, -1)} className="px-3 py-1 hover:bg-ash">-</button>
                       <span className="px-3 py-1 font-semibold text-sm">{item.qty}</span>
-                      <button className="px-3 py-1 hover:bg-ash">+</button>
+                      <button onClick={() => updateQty(item._id, 1)} className="px-3 py-1 hover:bg-ash">+</button>
                     </div>
                     <span className="font-semibold">${item.price.toFixed(2)}</span>
                   </div>
@@ -122,7 +141,6 @@ const Cart = () => {
             <div className="space-y-4 text-sm mb-6 border-b border-ash pb-6">
               <div className="flex justify-between"><span>Subtotal</span><span>${itemsPrice.toFixed(2)}</span></div>
               <div className="flex justify-between"><span>Shipping</span><span>${shippingPrice.toFixed(2)}</span></div>
-              <div className="flex justify-between"><span>Tax (5%)</span><span>${taxPrice.toFixed(2)}</span></div>
               <div className="flex justify-between font-bold text-lg pt-4 border-t border-ash">
                 <span>Total</span><span>${totalPrice.toFixed(2)}</span>
               </div>

@@ -38,6 +38,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    localStorage.removeItem('cart');
+    localStorage.removeItem('recentlyViewed');
+    window.dispatchEvent(new Event('cartUpdated'));
     return signOut(auth);
   };
 

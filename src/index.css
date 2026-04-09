@@ -45,3 +45,24 @@
 .btn-primary:hover {
   background-color: #1f2937;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.invert-card .text-blackAccent {
+  color: white !important;
+}
+
+.invert-card .bg-ash {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.invert-card .text-darkAsh {
+  color: #9CA3AF !important;
+}
