@@ -12,9 +12,10 @@ const AddProduct = () => {
     category: 'Men',
     price: '',
     stock: '',
-    discount: 0,
-    imageUrl: ''
+    discount: 0
   });
+  const [images, setImages] = useState([]);
+  const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -26,15 +27,36 @@ const AddProduct = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setImages(files);
+    
+    // Create previews
+    const newPreviews = files.map(file => URL.createObjectURL(file));
+    setPreviews(newPreviews);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (images.length === 0) return alert('Please upload at least one image');
+    
     setLoading(true);
     try {
-      const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.post('http://localhost:5000/api/products', formData, config);
+      const data = new FormData();
+      Object.keys(formData).forEach(key => data.append(key, formData[key]));
+      images.forEach(image => data.append('images', image));
+
+      const config = { 
+        headers: { 
+          Authorization: `Bearer ${currentUser.firebaseUid}` 
+        } 
+      };
+      
+      await axios.post('http://localhost:5000/api/products', data, config);
       alert('Product created successfully!');
       navigate('/admin/products');
     } catch (error) {
+       console.error(error);
       alert(error.response?.data?.message || 'Error creating product');
     } finally {
       setLoading(false);
@@ -145,35 +167,43 @@ const AddProduct = () => {
                   </div>
                </div>
 
-               <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Stock Quantity</label>
-                  <div className="relative">
-                    <input 
-                      required 
-                      type="number"
-                      name="stock"
-                      value={formData.stock}
-                      onChange={handleChange}
-                      placeholder="e.g. 50"
-                      className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 pl-10 outline-none transition-all text-sm font-semibold"
-                    />
-                    <Box className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-darkAsh" />
+               <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Stock Quantity</label>
+                    <div className="relative">
+                      <input 
+                        required 
+                        type="number"
+                        name="stock"
+                        value={formData.stock}
+                        onChange={handleChange}
+                        placeholder="e.g. 50"
+                        className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 pl-10 outline-none transition-all text-sm font-semibold"
+                      />
+                      <Box className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-darkAsh" />
+                    </div>
                   </div>
                </div>
 
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Image URL</label>
-                  <div className="relative">
-                    <input 
-                      required 
-                      name="imageUrl"
-                      value={formData.imageUrl}
-                      onChange={handleChange}
-                      placeholder="https://images.unsplash.com/..."
-                      className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 pl-10 outline-none transition-all text-sm font-semibold"
-                    />
-                    <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-darkAsh" />
-                  </div>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Product Images (Min 1)</label>
+                  <label className="flex flex-col items-center justify-center w-full h-32 bg-ash/20 border-2 border-dashed border-ash rounded-2xl cursor-pointer hover:bg-ash/30 transition-all group">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <ImageIcon className="w-8 h-8 text-darkAsh group-hover:text-blackAccent transition-colors" />
+                      <p className="pt-2 text-[10px] font-black uppercase tracking-tighter text-darkAsh">Select multiple images</p>
+                    </div>
+                    <input type="file" className="hidden" multiple accept="image/*" onChange={handleImageChange} />
+                  </label>
+                  
+                  {previews.length > 0 && (
+                    <div className="flex gap-2 mt-4 overflow-x-auto pb-2 no-scrollbar">
+                      {previews.map((src, i) => (
+                        <div key={i} className="min-w-20 w-20 h-20 bg-ash rounded-xl overflow-hidden border border-ash">
+                           <img src={src} alt="Preview" className="w-full h-full object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                </div>
 
                <div className="pt-4">

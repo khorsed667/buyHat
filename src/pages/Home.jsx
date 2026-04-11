@@ -12,6 +12,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
 
   const sliderRef = useRef(null);
+  const reviewSliderRef = useRef(null);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -39,10 +40,10 @@ const Home = () => {
     fetchAllData();
   }, []);
 
-  const scrollSlider = (direction) => {
-    if (sliderRef.current) {
-      const scrollAmount = sliderRef.current.offsetWidth * 0.8;
-      sliderRef.current.scrollBy({
+  const scrollSlider = (ref, direction) => {
+    if (ref.current) {
+      const scrollAmount = ref.current.offsetWidth * 0.8;
+      ref.current.scrollBy({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
         behavior: 'smooth'
       });
@@ -102,17 +103,17 @@ const Home = () => {
       </section>
 
       {/* New Drops Slider Section */}
-      <section className="py-32 bg-ash/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 flex justify-between items-end">
+      <section className="py-24 bg-ash/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div>
-            <h2 className="text-4xl md:text-5xl font-black tracking-tighter uppercase leading-none">New Drops</h2>
-            <p className="text-darkAsh text-[10px] font-black uppercase tracking-widest mt-4">The latest architectural experiments</p>
+            <h2 className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.8]">New Drops</h2>
+            <p className="text-darkAsh text-[10px] font-black uppercase tracking-[0.4em] mt-6">The latest architectural experiments</p>
           </div>
-          <div className="flex gap-4">
-             <button onClick={() => scrollSlider('left')} className="w-12 h-12 rounded-full border border-darkAsh/20 flex items-center justify-center hover:bg-blackAccent hover:text-white transition-all">
+          <div className="flex gap-3">
+             <button onClick={() => scrollSlider(sliderRef, 'left')} className="w-14 h-14 rounded-full border border-darkAsh/20 flex items-center justify-center hover:bg-blackAccent hover:text-white transition-all bg-white shadow-sm">
                 <ChevronLeft className="w-6 h-6" />
              </button>
-             <button onClick={() => scrollSlider('right')} className="w-12 h-12 rounded-full border border-darkAsh/20 flex items-center justify-center hover:bg-blackAccent hover:text-white transition-all">
+             <button onClick={() => scrollSlider(sliderRef, 'right')} className="w-14 h-14 rounded-full border border-darkAsh/20 flex items-center justify-center hover:bg-blackAccent hover:text-white transition-all bg-white shadow-sm">
                 <ChevronRight className="w-6 h-6" />
              </button>
           </div>
@@ -120,7 +121,7 @@ const Home = () => {
         
         <div 
           ref={sliderRef}
-          className="flex overflow-x-auto gap-8 px-4 sm:px-[10%] lg:px-[15%] no-scrollbar snap-x"
+          className="flex overflow-x-auto gap-6 px-4 md:px-8 lg:px-[10%] no-scrollbar snap-x pb-8"
           style={{ scrollSnapType: 'x mandatory' }}
         >
           {newDrops.map((product) => (
@@ -195,12 +196,16 @@ const Home = () => {
               <p className="text-darkAsh text-[10px] font-black uppercase tracking-widest mt-4">Real stories from our global collective</p>
            </div>
 
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+           <div 
+              ref={reviewSliderRef}
+              className="flex overflow-x-auto lg:grid lg:grid-cols-4 gap-6 no-scrollbar snap-x pb-4"
+              style={{ scrollSnapType: 'x mandatory' }}
+            >
               {reviews.map((review) => (
                 <motion.div 
                   key={review.id}
                   whileHover={{ y: -10 }}
-                  className="bg-ash/20 rounded-[2.5rem] overflow-hidden group shadow-soft"
+                  className="min-w-[85%] md:min-w-[45%] lg:min-w-full bg-ash/20 rounded-[2.5rem] overflow-hidden group shadow-soft snap-center"
                 >
                    <div className="aspect-square overflow-hidden mb-8">
                       <img src={review.image} alt="User Review" className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />

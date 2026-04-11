@@ -89,7 +89,7 @@ const Products = () => {
     if (existItem) {
       newCart = currentCart.map(x => x._id === existItem._id ? { ...existItem, qty: existItem.qty + 1 } : x);
     } else {
-      newCart = [...currentCart, { ...product, qty: 1, image: product.imageUrl }];
+      newCart = [...currentCart, { ...product, qty: 1, image: product.images ? product.images[0] : '' }];
     }
     localStorage.setItem('cart', JSON.stringify(newCart));
     window.dispatchEvent(new Event('cartUpdated'));
@@ -210,7 +210,7 @@ const Products = () => {
                   >
                     <Link to={`/product/${product._id}`} className="block relative overflow-hidden bg-ash rounded-lg mb-4 aspect-[4/5]">
                       <img 
-                        src={product.imageUrl} 
+                        src={product.images ? product.images[0] : ''} 
                         alt={product.name} 
                         className="object-cover w-full h-full transform group-hover:scale-105 transition-transform duration-500"
                       />

@@ -20,6 +20,7 @@ const ProductDetails = () => {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   
+  const [activeImage, setActiveImage] = useState(0);
   const sizes = ['S', 'M', 'L', 'XL'];
 
   useEffect(() => {
@@ -30,9 +31,14 @@ const ProductDetails = () => {
         
         // Recently Viewed items logic
         let savedRecent = JSON.parse(localStorage.getItem('recentlyViewed')) || [];
-        // Filter out current if already exists to move to front
         savedRecent = savedRecent.filter(p => p._id !== data._id);
-        savedRecent.unshift({ _id: data._id, name: data.name, imageUrl: data.imageUrl, price: data.price, category: data.category });
+        savedRecent.unshift({ 
+          _id: data._id, 
+          name: data.name, 
+          images: data.images, 
+          price: data.price, 
+          category: data.category 
+        });
         if (savedRecent.length > 5) savedRecent.pop();
         localStorage.setItem('recentlyViewed', JSON.stringify(savedRecent));
         setRecentlyViewed(savedRecent);
@@ -74,7 +80,9 @@ const ProductDetails = () => {
     }
   };
 
-  if (loading) return <div className="h-[80vh] flex items-center justify-center">Loading...</div>;
+  if (loading) return <div className="h-[80vh] flex items-center justify-center">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blackAccent"></div>
+  </div>;
   if (!product) return <div className="h-[80vh] flex items-center justify-center">Product not found</div>;
 
   return (
@@ -85,24 +93,38 @@ const ProductDetails = () => {
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-12 mb-20">
-        {/* Gallery */}
-        <div className="mb-10 lg:mb-0">
+        {/* Modern Gallery Section */}
+        <div className="mb-10 lg:mb-0 space-y-6">
           <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-ash rounded-2xl overflow-hidden aspect-[4/5] relative shadow-soft"
+            key={activeImage}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-ash rounded-[2.5rem] overflow-hidden aspect-[4/5] relative shadow-soft border border-ash/50 group"
           >
             <img 
-              src={product.imageUrl} 
+              src={product.images && product.images[activeImage]} 
               alt={product.name} 
-              className="object-cover w-full h-full"
+              className="object-cover w-full h-full transform transition-transform duration-1000 group-hover:scale-110"
             />
             {product.discount > 0 && (
-              <span className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 text-xs font-bold uppercase tracking-wider rounded shadow-lg">
-                Sale {product.discount}%
+              <span className="absolute top-6 left-6 bg-blackAccent text-white px-5 py-2 text-[10px] font-black uppercase tracking-[0.2em] rounded-full shadow-2xl">
+                -{product.discount}% OFF
               </span>
             )}
           </motion.div>
+
+          {/* Thumbnail Slider */}
+          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2 px-1">
+             {product.images?.map((img, i) => (
+               <button 
+                key={i}
+                onClick={() => setActiveImage(i)}
+                className={`min-w-24 h-24 rounded-2xl overflow-hidden border-2 transition-all duration-300 ${activeImage === i ? 'border-blackAccent scale-95 shadow-lg' : 'border-transparent opacity-60 hover:opacity-100'}`}
+               >
+                 <img src={img} alt={`Thumbnail ${i}`} className="w-full h-full object-cover" />
+               </button>
+             ))}
+          </div>
         </div>
 
         {/* Product Info - Sticky */}
@@ -176,7 +198,7 @@ const ProductDetails = () => {
                   if (existItem) {
                     existItem.qty += 1;
                   } else {
-                    cart.push({ ...product, qty: 1, image: product.imageUrl });
+                    cart.push({ ...product, qty: 1, image: product.images[0] });
                   }
                   localStorage.setItem('cart', JSON.stringify(cart));
                   window.dispatchEvent(new Event('cartUpdated'));
@@ -310,7 +332,7 @@ const ProductDetails = () => {
             {recentlyViewed.filter(p => p._id !== product._id).map((item) => (
               <Link key={item._id} to={`/product/${item._id}`} className="group block">
                 <div className="bg-ash rounded-xl aspect-square overflow-hidden mb-3 relative">
-                  <img src={item.imageUrl} alt={item.name} className="object-cover w-full h-full transform group-hover:scale-110 transition-transform duration-500" />
+                  <img src={item.images ? item.images[0] : ''} alt={item.name} className="object-cover w-full h-full transform group-hover:scale-110 transition-transform duration-500" />
                 </div>
                 <h3 className="text-xs font-bold uppercase tracking-wider truncate mb-1">{item.name}</h3>
                 <p className="text-xs text-darkAsh">${item.price}</p>

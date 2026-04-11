@@ -137,7 +137,7 @@ const AdminProducts = () => {
                     >
                       <td className="p-6">
                         <div className="flex items-center gap-4">
-                          <img src={product.imageUrl} alt="" className="w-12 h-12 object-cover rounded-xl shadow-sm border border-ash group-hover:scale-110 transition-transform duration-300" />
+                          <img src={product.images ? product.images[0] : ''} alt="" className="w-12 h-12 object-cover rounded-xl shadow-sm border border-ash group-hover:scale-110 transition-transform duration-300" />
                           <div>
                             <p className="font-bold text-sm tracking-tight">{product.name}</p>
                             <p className="text-[10px] text-darkAsh uppercase tracking-[0.2em]">{product.category}</p>

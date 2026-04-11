@@ -13,9 +13,11 @@ const EditProduct = () => {
     category: 'Men',
     price: '',
     stock: '',
-    discount: 0,
-    imageUrl: ''
+    discount: 0
   });
+  const [existingImages, setExistingImages] = useState([]);
+  const [newImages, setNewImages] = useState([]);
+  const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const { currentUser } = useAuth();
@@ -33,9 +35,9 @@ const EditProduct = () => {
           category: data.category,
           price: data.price,
           stock: data.stock,
-          discount: data.discount || 0,
-          imageUrl: data.imageUrl
+          discount: data.discount || 0
         });
+        setExistingImages(data.images || []);
       } catch (error) {
         console.error(error);
         alert('Failed to load product details');
@@ -52,12 +54,34 @@ const EditProduct = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setNewImages(files);
+    
+    // Create previews
+    const newPreviews = files.map(file => URL.createObjectURL(file));
+    setPreviews(newPreviews);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setUpdating(true);
     try {
-      const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.put(`http://localhost:5000/api/products/${id}`, formData, config);
+      const data = new FormData();
+      Object.keys(formData).forEach(key => data.append(key, formData[key]));
+      
+      // Only append new images if they were selected
+      if (newImages.length > 0) {
+        newImages.forEach(image => data.append('images', image));
+      }
+
+      const config = { 
+        headers: { 
+          Authorization: `Bearer ${currentUser.firebaseUid}` 
+        } 
+      };
+      
+      await axios.put(`http://localhost:5000/api/products/${id}`, data, config);
       alert('Product updated successfully!');
       navigate('/admin/products');
     } catch (error) {
@@ -99,10 +123,10 @@ const EditProduct = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Left Column */}
             <div className="space-y-6">
-               <h3 className="text-xs font-black uppercase tracking-[0.2em] text-darkAsh border-b border-ash pb-4 mb-6">General Information</h3>
+               <h3 className="text-xs font-black uppercase tracking-[0.2em] text-darkAsh border-b border-ash pb-4 mb-6 text-left">General Information</h3>
                
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Product Name</label>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Product Name</label>
                   <input 
                     required 
                     name="name"
@@ -113,7 +137,7 @@ const EditProduct = () => {
                </div>
 
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Category Mapping</label>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Category Mapping</label>
                   <div className="relative">
                     <select 
                       name="category"
@@ -128,25 +152,25 @@ const EditProduct = () => {
                </div>
 
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Detailed Description</label>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Detailed Description</label>
                   <textarea 
                     required 
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
                     rows="5"
-                    className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 outline-none transition-all text-sm font-semibold resize-none"
+                    className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 outline-none transition-all text-sm font-semibold resize-none text-left"
                   ></textarea>
                </div>
             </div>
 
             {/* Right Column */}
             <div className="space-y-6">
-               <h3 className="text-xs font-black uppercase tracking-[0.2em] text-darkAsh border-b border-ash pb-4 mb-6">Inventory Data</h3>
+               <h3 className="text-xs font-black uppercase tracking-[0.2em] text-darkAsh border-b border-ash pb-4 mb-6 text-left">Inventory Data</h3>
 
                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Price ($)</label>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Price ($)</label>
                     <div className="relative">
                       <input 
                         required 
@@ -160,7 +184,7 @@ const EditProduct = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Discount %</label>
+                    <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Discount %</label>
                     <div className="relative">
                       <input 
                         type="number"
@@ -175,7 +199,7 @@ const EditProduct = () => {
                </div>
 
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Available Units</label>
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Available Units</label>
                   <div className="relative">
                     <input 
                       required 
@@ -190,21 +214,39 @@ const EditProduct = () => {
                </div>
 
                <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1">Asset URL (High Res)</label>
-                  <div className="relative">
-                    <input 
-                      required 
-                      name="imageUrl"
-                      value={formData.imageUrl}
-                      onChange={handleChange}
-                      className="w-full bg-ash/30 border border-transparent focus:border-blackAccent focus:bg-white rounded-2xl py-4 px-6 pl-10 outline-none transition-all text-sm font-semibold"
-                    />
-                    <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-darkAsh" />
-                  </div>
-                  {formData.imageUrl && (
-                    <div className="mt-4 rounded-xl overflow-hidden shadow-sm h-32 w-full border border-ash">
-                      <img src={formData.imageUrl} alt="preview" className="w-full h-full object-cover" />
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 ml-1 text-left">Update Images (Replace All)</label>
+                  <label className="flex flex-col items-center justify-center w-full h-32 bg-ash/20 border-2 border-dashed border-ash rounded-2xl cursor-pointer hover:bg-ash/30 transition-all group">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <ImageIcon className="w-8 h-8 text-darkAsh group-hover:text-blackAccent transition-colors" />
+                      <p className="pt-2 text-[10px] font-black uppercase tracking-tighter text-darkAsh text-center px-4">Upload new set of images</p>
                     </div>
+                    <input type="file" className="hidden" multiple accept="image/*" onChange={handleImageChange} />
+                  </label>
+                  
+                  {previews.length > 0 ? (
+                    <div className="mt-4">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-blackAccent mb-2 text-left">New Selection:</p>
+                      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                        {previews.map((src, i) => (
+                          <div key={i} className="min-w-20 w-20 h-20 bg-ash rounded-xl overflow-hidden border border-ash">
+                             <img src={src} alt="Preview" className="w-full h-full object-cover" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    existingImages.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-darkAsh mb-2 text-left">Current Images:</p>
+                        <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                          {existingImages.map((src, i) => (
+                            <div key={i} className="min-w-20 w-20 h-20 bg-ash/50 rounded-xl overflow-hidden border border-ash/50 opacity-60">
+                               <img src={src} alt="Current" className="w-full h-full object-cover" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )
                   )}
                </div>
             </div>
