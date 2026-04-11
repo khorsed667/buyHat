@@ -26,7 +26,7 @@ const ProductDetails = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const { data } = await axios.get(`http://localhost:5000/api/products/${id}`);
+        const { data } = await axios.get(`https://buyhat-server-2.onrender.com/api/products/${id}`);
         setProduct(data);
         
         // Recently Viewed items logic
@@ -56,7 +56,7 @@ const ProductDetails = () => {
     if (!currentUser) return navigate('/login');
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.post('http://localhost:5000/api/users/wishlist', { productId: id }, config);
+      await axios.post('https://buyhat-server-2.onrender.com/api/users/wishlist', { productId: id }, config);
       alert('Wishlist updated!');
     } catch (error) {
       console.error(error);
@@ -69,11 +69,11 @@ const ProductDetails = () => {
     if (!currentUser) return navigate('/login');
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.post(`http://localhost:5000/api/products/${id}/reviews`, { rating, comment }, config);
+      await axios.post(`https://buyhat-server-2.onrender.com/api/products/${id}/reviews`, { rating, comment }, config);
       alert('Review submitted!');
       setComment('');
       // Re-fetch product to show new review
-      const { data } = await axios.get(`http://localhost:5000/api/products/${id}`);
+      const { data } = await axios.get(`https://buyhat-server-2.onrender.com/api/products/${id}`);
       setProduct(data);
     } catch (error) {
       alert(error.response?.data?.message || 'Error submitting review');

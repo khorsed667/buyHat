@@ -59,7 +59,7 @@ const Cart = () => {
 
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      const { data } = await axios.post('http://localhost:5000/api/orders', {
+      const { data } = await axios.post('https://buyhat-server-2.onrender.com/api/orders', {
         orderItems: cartItems.map(x => ({
           name: x.name,
           qty: x.qty,

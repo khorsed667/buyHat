@@ -14,7 +14,7 @@ const AdminUsers = () => {
     const fetchUsers = async () => {
       try {
         const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-        const { data } = await axios.get('http://localhost:5000/api/users', config);
+        const { data } = await axios.get('https://buyhat-server-2.onrender.com/api/users', config);
         setUsers(data);
       } catch (error) {
         console.error('Failed to fetch users:', error);

@@ -18,7 +18,7 @@ const AdminOrders = () => {
     setLoading(true);
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      const { data } = await axios.get('http://localhost:5000/api/orders', config);
+      const { data } = await axios.get('https://buyhat-server-2.onrender.com/api/orders', config);
       setOrders(data);
     } catch (error) {
       console.error('Failed to fetch orders:', error);
@@ -30,7 +30,7 @@ const AdminOrders = () => {
   const updateStatus = async (id, newStatus) => {
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.put(`http://localhost:5000/api/orders/${id}/status`, { status: newStatus }, config);
+      await axios.put(`https://buyhat-server-2.onrender.com/api/orders/${id}/status`, { status: newStatus }, config);
       fetchOrders();
     } catch (error) {
       alert("Failed to update status");

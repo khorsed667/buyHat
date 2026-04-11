@@ -14,7 +14,7 @@ const Wishlist = () => {
     if (!currentUser) return;
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      const { data } = await axios.get('http://localhost:5000/api/users/wishlist', config);
+      const { data } = await axios.get('https://buyhat-server-2.onrender.com/api/users/wishlist', config);
       setWishlist(data);
     } catch (error) {
       console.error(error);
@@ -30,7 +30,7 @@ const Wishlist = () => {
   const toggleWishlist = async (productId) => {
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.post('http://localhost:5000/api/users/wishlist', { productId }, config);
+      await axios.post('https://buyhat-server-2.onrender.com/api/users/wishlist', { productId }, config);
       // Remove it from the local state UI instantly
       setWishlist(wishlist.filter(item => item._id !== productId));
     } catch (error) {

@@ -52,7 +52,7 @@ const AddProduct = () => {
         } 
       };
       
-      await axios.post('http://localhost:5000/api/products', data, config);
+      await axios.post('https://buyhat-server-2.onrender.com/api/products', data, config);
       alert('Product created successfully!');
       navigate('/admin/products');
     } catch (error) {

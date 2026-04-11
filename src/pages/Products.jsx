@@ -42,7 +42,7 @@ const Products = () => {
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        let url = `http://localhost:5000/api/products?page=${page}&limit=12&sort=${sort}`;
+        let url = `https://buyhat-server-2.onrender.com/api/products?page=${page}&limit=12&sort=${sort}`;
         if (keyword) url += `&keyword=${keyword}`;
         if (category) url += `&category=${category}`; 
         if (discountParam) url += `&sort=discounted`; // Assuming backend handles this or I need to update it
@@ -73,7 +73,7 @@ const Products = () => {
     if (!currentUser) return navigate('/login');
     try {
       const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-      await axios.post('http://localhost:5000/api/users/wishlist', { productId }, config);
+      await axios.post('https://buyhat-server-2.onrender.com/api/users/wishlist', { productId }, config);
       alert('Wishlist updated!');
     } catch (error) {
       console.error(error);

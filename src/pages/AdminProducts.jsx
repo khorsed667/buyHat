@@ -29,7 +29,7 @@ const AdminProducts = () => {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      let url = `http://localhost:5000/api/products?limit=12&page=${page}&sort=${sort}`;
+      let url = `https://buyhat-server-2.onrender.com/api/products?limit=12&page=${page}&sort=${sort}`;
       if (category) url += `&category=${category}`;
       if (searchTerm) url += `&keyword=${searchTerm}`;
       
@@ -51,7 +51,7 @@ const AdminProducts = () => {
     if (window.confirm("Are you sure you want to delete this product? Action cannot be undone.")) {
       try {
         const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
-        await axios.delete(`http://localhost:5000/api/products/${id}`, config);
+        await axios.delete(`https://buyhat-server-2.onrender.com/api/products/${id}`, config);
         fetchProducts();
       } catch (error) {
         alert(error.response?.data?.message || "Failed to delete product.");

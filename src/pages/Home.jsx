@@ -19,9 +19,9 @@ const Home = () => {
       try {
         setLoading(true);
         const [featuredRes, latestRes, saleRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/products?limit=8&sort=random'), // Mock random for featured
-          axios.get('http://localhost:5000/api/products?limit=8&sort=latest'),
-          axios.get('http://localhost:5000/api/products?limit=20') // Fetch more to filter for sale
+          axios.get('https://buyhat-server-2.onrender.com/api/products?limit=8&sort=random'), // Mock random for featured
+          axios.get('https://buyhat-server-2.onrender.com/api/products?limit=8&sort=latest'),
+          axios.get('https://buyhat-server-2.onrender.com/api/products?limit=20') // Fetch more to filter for sale
         ]);
 
         setFeaturedProducts(featuredRes.data.products);

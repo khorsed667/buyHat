@@ -16,9 +16,9 @@ const AdminAnalytics = () => {
         
         // Parallel fetching
         const [usersRes, productsRes, ordersRes] = await Promise.all([
-          axios.get('http://localhost:5000/api/users', config),
-          axios.get('http://localhost:5000/api/products?limit=1000'),
-          axios.get('http://localhost:5000/api/orders', config)
+          axios.get('https://buyhat-server-2.onrender.com/api/users', config),
+          axios.get('https://buyhat-server-2.onrender.com/api/products?limit=1000'),
+          axios.get('https://buyhat-server-2.onrender.com/api/orders', config)
         ]);
 
         const sales = ordersRes.data.reduce((acc, order) => acc + order.totalPrice, 0);

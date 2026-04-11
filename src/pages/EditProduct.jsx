@@ -28,7 +28,7 @@ const EditProduct = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const { data } = await axios.get(`http://localhost:5000/api/products/${id}`);
+        const { data } = await axios.get(`https://buyhat-server-2.onrender.com/api/products/${id}`);
         setFormData({
           name: data.name,
           description: data.description,
@@ -81,7 +81,7 @@ const EditProduct = () => {
         } 
       };
       
-      await axios.put(`http://localhost:5000/api/products/${id}`, data, config);
+      await axios.put(`https://buyhat-server-2.onrender.com/api/products/${id}`, data, config);
       alert('Product updated successfully!');
       navigate('/admin/products');
     } catch (error) {

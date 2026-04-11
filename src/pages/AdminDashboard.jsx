@@ -14,9 +14,9 @@ const AdminDashboard = () => {
       try {
         const config = { headers: { Authorization: `Bearer ${currentUser.firebaseUid}` } };
         // Simulating data aggregation
-        const users = await axios.get('http://localhost:5000/api/users', config);
-        const products = await axios.get('http://localhost:5000/api/products?limit=100');
-        const orders = await axios.get('http://localhost:5000/api/orders', config);
+        const users = await axios.get('https://buyhat-server-2.onrender.com/api/users', config);
+        const products = await axios.get('https://buyhat-server-2.onrender.com/api/products?limit=100');
+        const orders = await axios.get('https://buyhat-server-2.onrender.com/api/orders', config);
 
         const sales = orders.data.reduce((acc, order) => acc + order.totalPrice, 0);
         const lowStockCount = products.data.products.filter(p => p.stock < 10).length;

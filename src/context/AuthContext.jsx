@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
   // Sync user with our backend database
   const syncUserWithBackend = async (firebaseUser) => {
     try {
-      const { data } = await axios.post('http://localhost:5000/api/users/sync', {
+      const { data } = await axios.post('https://buyhat-server-2.onrender.com/api/users/sync', {
         firebaseUid: firebaseUser.uid,
         email: firebaseUser.email,
         name: firebaseUser.displayName || 'User',
