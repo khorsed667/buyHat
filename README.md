@@ -116,10 +116,5 @@ VITE_SERVER_URL=http://localhost:5000
 
 ---
 
-## 📸 Screenshots
-*(Add your screenshots here)*
-
----
-
 ## 📄 License
 This project is licensed under the ISC License.
